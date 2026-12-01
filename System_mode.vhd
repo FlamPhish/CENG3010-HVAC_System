@@ -61,8 +61,8 @@ begin
 			if Reset = '1' then
                 Temp <= "00010000";
                 SP   <= "00010000";
-	   		else Sw_on = '1' and Sw_freeze = '0' then
-				temp <= out_Temp;
+	   		elsif Sw_on = '1' and Sw_freeze = '0' then
+				Temp <= out_Temp;
 	   			SP <= out_SP;
 	   		end if;
 		end if;
@@ -115,7 +115,7 @@ begin
                   );
 	       disp4 : entity work.bcd_to_7seg		--1's SP display
         	  port map (
-		     bcd => bcd_Temp(3 downto 0),
+		     bcd => bcd_SP(3 downto 0),
 		     blank => '0',
 		     seg => seg4
                   );

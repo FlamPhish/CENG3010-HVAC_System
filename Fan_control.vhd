@@ -9,6 +9,8 @@ entity Fan_control is
 end Fan_control;
 architecture Behavioral of Fan_control is
 begin
+process (Sw_fan)
+begin
    case Sw_fan is
       when "00" => Led_level <= "01"; -- Low even when fan level is off
       when "01" => Led_level <= "01"; -- Low
@@ -16,4 +18,5 @@ begin
       when "11" => Led_level <= "11"; -- High
       when others => Led_level <= "00"; -- Off
    end case;
+end process;
 end Behavioral;

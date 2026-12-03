@@ -11,7 +11,7 @@
 -- Led_cool	Led14
 -- Led_on	Led12
 -- Led_level	Led1, Led2, Led3
--- Display	7-segment displays
+-- an, seg, dp	7-segment display (via display_4digit): Temp on left 2 digits, SP on right 2 digits
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
@@ -30,10 +30,9 @@ entity System_mode is
 	Led_heat: 	out std_logic;
 	Led_cool: 	out std_logic;
 	Led_level: 	out std_logic_vector(1 downto 0);
-	Display_1: 	out std_logic_vector(6 downto 0);
-	Display_2: 	out std_logic_vector(6 downto 0);
-	Display_3: 	out std_logic_vector(6 downto 0);
-	Display_4: 	out std_logic_vector(6 downto 0)
+	an: 		out std_logic_vector(3 downto 0);
+	seg: 		out std_logic_vector(6 downto 0);
+	dp: 		out std_logic
     );
 end System_mode;
 	
@@ -49,7 +48,7 @@ architecture Behavioral of System_mode is
 	signal level_i:		std_logic_vector(1 downto 0);
 	signal active:		std_logic;
 
-	signal seg1, seg2, seg3, seg4 : std_logic_vector(6 downto 0);
+	signal digits: 	std_logic_vector(15 downto 0);
 
 begin
 
@@ -90,34 +89,10 @@ begin
 		     BIN => Temp,
 		     BCD => bcd_Temp
                   );
-	       disp1 : entity work.bcd_to_7seg		--10's Temp display
-        	  port map (
-		     bcd => bcd_Temp(7 downto 4),
-		     blank => '0',
-		     seg => seg1
-                  );
-	       disp2 : entity work.bcd_to_7seg		--1's Temp display
-        	  port map (
-		     bcd => bcd_Temp(3 downto 0),
-		     blank => '0',
-		     seg => seg2
-                  );
 	       bcd2 : entity work.bin8_to_bcd		--SP BCD
         	  port map (
 		     BIN => SP,
 		     BCD => bcd_SP
-                  );
-	       disp3 : entity work.bcd_to_7seg		--10's SP display
-        	  port map (
-		     bcd => bcd_SP(7 downto 4),
-		     blank => '0',
-		     seg => seg3
-                  );
-	       disp4 : entity work.bcd_to_7seg		--1's SP display
-        	  port map (
-		     bcd => bcd_SP(3 downto 0),
-		     blank => '0',
-		     seg => seg4
                   );
 		    -- Output gating (one driver per output)
 		    Led_on    <= active;
@@ -125,9 +100,18 @@ begin
 		    Led_cool  <= cool_i  when active = '1' else '0';
 		    Led_level <= level_i when active = '1' else "00";
 		
-		    Display_1 <= "1000000" when Reset = '1' else seg1;  -- shows 0 on reset
-		    Display_2 <= "1000000" when Reset = '1' else seg2;
-		    Display_3 <= "1000000" when Reset = '1' else seg3;
-		    Display_4 <= "1000000" when Reset = '1' else seg4;
+		    digits <= x"0000" when Reset = '1' else  -- shows 0 on reset
+			      bcd_Temp(7 downto 0) & bcd_SP(7 downto 0);
+
+		    disp : entity work.display_4digit		--Multiplexed 4-digit display
+			port map (
+			   clk      => CLK,
+			   digits   => digits,
+			   blank_lz => '0',
+			   dp_in    => "0000",
+			   an       => an,
+			   seg      => seg,
+			   dp       => dp
+			);
 
 end Behavioral;

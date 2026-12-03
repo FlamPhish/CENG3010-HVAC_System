@@ -4,7 +4,7 @@ use IEEE.NUMERIC_STD.ALL;
 entity Fan_control is
     Port (
 	Sw_fan: in std_logic_vector(1 downto 0);
-	Led_level: out std_logic(1 downto 0)
+	Led_level: out std_logic_vector(1 downto 0)
     );
 end Fan_control;
 architecture Behavioral of Fan_control is
